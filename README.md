@@ -1,73 +1,113 @@
-# Welcome to your Lovable project
+# Schnorr Zero-Knowledge Proof (ZKP)
 
-## Project info
+Overview
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+This project is an interactive demonstration of the Schnorr Zero-Knowledge Proof protocol, illustrating how a prover can convince a verifier that they know a secret without revealing the secret itself.
 
-## How can I edit this code?
+The system is implemented using a backend-driven cryptographic architecture, where all cryptographic computations are performed server-side, and the frontend is responsible only for orchestration and visualization. This design preserves the zero-knowledge property and aligns with real-world cryptographic system practices.
 
-There are several ways of editing your application.
+Zero-Knowledge Proof Background
 
-**Use Lovable**
+A Zero-Knowledge Proof allows one party (the prover) to prove knowledge of a secret to another party (the verifier) without disclosing any information about the secret.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+In the Schnorr identification protocol, the verifier checks the congruence:
 
-Changes made via Lovable will be committed automatically to this repo.
+g^s ≡ t · y^c  (mod p)
 
-**Use your preferred IDE**
+If the equation holds, the verifier accepts the proof, even though the secret key remains unknown to them.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+System Architecture
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+This project follows Option B: Backend-Driven Zero-Knowledge Proofs, which is the correct architectural approach for cryptographic systems.
 
-Follow these steps:
+Backend (Python / FastAPI)
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Stores the secret key
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Generates the commitment, challenge, and response
 
-# Step 3: Install the necessary dependencies.
-npm i
+Verifies the Schnorr proof
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+Exposes protocol steps through REST API endpoints
+
+Frontend (React + TypeScript)
+
+Controls protocol flow through user interaction
+
+Displays intermediate and final protocol values
+
+Does not perform cryptographic computation
+
+Never accesses the secret key
+
+Frontend (React) → Backend (FastAPI) → Cryptographic Logic
+
+Project Structure
+backend/
+├── api.py          # FastAPI endpoints for protocol orchestration
+├── parameters.py   # Public parameters (p, g)
+├── prover.py       # Prover logic (secret key stored here)
+├── verifier.py     # Verifier logic (challenge and verification)
+
+frontend/
+├── src/
+│   ├── pages/
+│   │   └── Index.tsx              # Main protocol flow UI
+│   ├── components/zkp/            # ZKP-specific UI components
+│   └── lib/zkp.ts                 # Frontend API client
+
+Protocol Flow
+
+Commitment
+The backend generates a random nonce and computes the commitment value.
+
+Challenge
+The backend derives the challenge using the Fiat–Shamir heuristic.
+
+Response
+The backend computes the response using the secret key.
+
+Verification
+The backend verifies the Schnorr equation and returns the result.
+
+Each step is initiated from the frontend and visualized in sequence.
+
+How to Run the Project
+Start the Backend
+cd backend
+python -m uvicorn api:app --reload
+
+Access the API documentation at:
+
+<http://localhost:8000/docs>
+
+Start the Frontend
+cd frontend
+npm install
 npm run dev
-```
 
-**Edit a file directly in GitHub**
+Open the application at:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+<http://localhost:8080>
 
-**Use GitHub Codespaces**
+Cryptographic Properties Demonstrated
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Zero-Knowledge: The secret key never leaves the backend
 
-## What technologies are used for this project?
+Soundness: Incorrect responses fail verification
 
-This project is built with:
+Completeness: A valid prover always succeeds
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Non-Interactive ZKP: Fiat–Shamir heuristic is used
 
-## How can I deploy this project?
+Security Considerations
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+Backend state is maintained in memory for demonstration purposes
 
-## Can I connect a custom domain to my Lovable project?
+For production systems, session-based or persistent storage should be used
 
-Yes, you can!
+This project is intended for educational and academic demonstration
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Significance of This Implementation
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Many instructional ZKP implementations incorrectly perform cryptographic operations on the client side. This project avoids that pitfall by maintaining strict separation between cryptographic logic and user interface, making it suitable for academic evaluation and practical learning.
